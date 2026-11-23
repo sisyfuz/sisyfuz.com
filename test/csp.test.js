@@ -42,7 +42,7 @@ describe("CSP helpers", () => {
     test("toDevCsp adds dev sources and drops hashes from script-src", () => {
         const dev = new Map(parseCsp(toDevCsp("default-src 'self'; script-src 'self' 'sha256-abc='; media-src 'self' blob:; connect-src 'self';")));
         assert.deepEqual(dev.get("script-src"), ["'self'", "'unsafe-inline'", "'unsafe-eval'"]);
-        assert.ok(dev.get("media-src").includes("http://localhost:*"));
+        assert.ok(!dev.get("media-src").includes("http://localhost:*"));
         assert.ok(dev.get("connect-src").includes("ws://localhost:*"));
         assert.ok(dev.get("connect-src").includes("http://127.0.0.1:*"));
     });
@@ -73,9 +73,6 @@ describe("CSP helpers", () => {
     test("index.html CSP keeps the required third-party sources", () => {
         const policy = getCsp(read("index.html"));
         for (const src of [
-            "https://*.trycloudflare.com",
-            "wss://*.trycloudflare.com",
-            "https://global.relay.metered.ca",
             "https://*.apicdn.sanity.io",
             "https://cdn.sanity.io",
             "https://fonts.googleapis.com",
@@ -84,6 +81,9 @@ describe("CSP helpers", () => {
             "https://sisyfuz-counter.sisyfuz.workers.dev",
         ]) {
             assert.ok(policy.includes(src), `missing ${src}`);
+        }
+        for (const src of ["trycloudflare.com", "metered.ca"]) {
+            assert.ok(!policy.includes(src), `${src} was only for the removed live page`);
         }
     });
 });

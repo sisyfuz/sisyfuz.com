@@ -1,4 +1,5 @@
-// src/utils/sanitize.js
+// Cleans text that comes from the URL (like a project slug) so it can never
+// contain HTML or script. Used by utils/routing.js; you should not need to edit this.
 
 /**
  * Strips zero-width characters, Trojan Source bidi chars, and control characters.
@@ -87,83 +88,4 @@ export function sanitizeUrlParam(str, maxLen = 100) {
 
     // Clamp length and trim
     return cleaned.slice(0, maxLen).trim();
-}
-
-/**
- * Normalizes and bounds terminal command inputs to prevent parameter injection.
- * 
- * @param {string} cmd - Raw command string
- * @param {number} [maxLen=120] - Maximum allowed command length
- * @returns {string} Sanitized command
- */
-export function sanitizeCommand(cmd, maxLen = 120) {
-    if (typeof cmd !== "string") return "";
-
-    // Strip zero-width & control characters
-    let cleaned = stripInvisibleAndControl(cmd);
-
-    // Iteratively strip HTML tags
-    cleaned = stripHtmlTags(cleaned);
-
-    // Iteratively strip dangerous script pseudo-protocols
-    cleaned = stripDangerousProtocols(cleaned);
-
-    // Remove dangerous injection characters
-    cleaned = cleaned.replace(/[<>"'`$|;&\\]/g, "");
-
-    // Normalize multiple spaces into single space
-    cleaned = cleaned.replace(/\s+/g, " ");
-
-    return cleaned.slice(0, maxLen).trim();
-}
-
-/**
- * Strict sanitization for user chat inputs and interactive telemetry.
- * Strips Unicode bidirectional overrides (Trojan Source), zero-width characters, HTML tags, and enforces length limit.
- * 
- * @param {string} text - Raw user chat message or username
- * @param {number} [maxLen=200] - Maximum length limit (default 200)
- * @returns {string} Sanitized chat string
- */
-export function sanitizeChat(text, maxLen = 200) {
-    if (typeof text !== "string") return "";
-
-    // Strip Unicode bidirectional override characters & isolates:
-    // U+202A to U+202E, U+2066 to U+2069, U+200E, U+200F, U+061C
-    let cleaned = text.replace(/[\u202A-\u202E\u2066-\u2069\u200E\u200F\u061C]/g, "");
-
-    // Strip zero-width & control characters
-    cleaned = stripInvisibleAndControl(cleaned);
-
-    // Iteratively strip HTML tags
-    cleaned = stripHtmlTags(cleaned);
-
-    // Iteratively strip script pseudo-protocols
-    cleaned = stripDangerousProtocols(cleaned);
-
-    // Clamp length strictly
-    return cleaned.slice(0, maxLen).trim();
-}
-
-/**
- * Validates and sanitizes stream/media broadcast URLs.
- * Enforces allowed protocols (http, https, ws, wss) to prevent protocol confusion and SSRF.
- * 
- * @param {string} url - Stream URL to validate
- * @returns {string} Validated URL or empty string if invalid
- */
-export function sanitizeStreamUrl(url) {
-    if (typeof url !== "string") return "";
-    const trimmed = url.trim();
-    if (!trimmed) return "";
-
-    try {
-        const parsed = new URL(trimmed);
-        if (["http:", "https:", "ws:", "wss:"].includes(parsed.protocol)) {
-            return parsed.toString();
-        }
-    } catch {
-        // Invalid URL
-    }
-    return "";
 }

@@ -1,9 +1,7 @@
 name: Deploy Cloudflare Worker
 
-# Manual only for now. To deploy automatically, add e.g.:
-#   push:
-#     branches: ["main"]
-#     paths: ["worker/**", "test/worker.test.js", ".github/workflows/deploy-worker.yml"]
+# The press-button counter (worker/). Manual only: start it from the
+# Actions tab on GitHub with "Run workflow".
 on:
   workflow_dispatch:
 
@@ -18,11 +16,9 @@ jobs:
   test-and-deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: 'npm'
@@ -30,8 +26,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run tests
-        run: npm test
+      - name: Test the worker
+        run: node --test test/worker.test.js
 
       - name: Deploy worker
         uses: cloudflare/wrangler-action@v3

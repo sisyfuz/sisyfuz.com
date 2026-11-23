@@ -1,4 +1,5 @@
-// src/context/A11yContext.jsx
+// Shared accessibility settings (reduced motion, readable font, high contrast ...),
+// saved in the browser. Read them with useA11y(); the panel is components/A11yToolbar.jsx.
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
 
 const A11yContext = createContext(null);

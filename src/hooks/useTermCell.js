@@ -1,4 +1,5 @@
-// src/hooks/useTermCell.js
+// Measures one terminal character cell (1ch x 1lh) in pixels, so canvases can draw
+// on the same grid as the text. You should not need to edit this.
 import { useEffect, useState } from "react";
 
 const FALLBACK = { w: 7.32, h: 16, font: "12px monospace", ascent: 9, descent: 3 };

@@ -14,7 +14,7 @@ const nodeFiles = [
 ]
 
 export default defineConfig([
-  globalIgnores(['dist/', 'node_modules/', 'scripts/companion/', '.claude/']),
+  globalIgnores(['dist/', 'node_modules/', '.claude/']),
   {
     files: ['**/*.{js,jsx}'],
     ignores: nodeFiles,
@@ -34,7 +34,7 @@ export default defineConfig([
     },
     rules: {
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
-      // Best-effort `catch {}` (socket sends, cleanup) is an intentional idiom here
+      // An empty `catch {}` is allowed: used for best-effort cleanup
       'no-empty': ['error', { allowEmptyCatch: true }],
     },
   },
@@ -48,7 +48,7 @@ export default defineConfig([
     },
     rules: {
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
-      // Best-effort `catch {}` (socket sends, cleanup) is an intentional idiom here
+      // An empty `catch {}` is allowed: used for best-effort cleanup
       'no-empty': ['error', { allowEmptyCatch: true }],
     },
   },

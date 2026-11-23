@@ -1,4 +1,5 @@
-// src/components/ErrorBoundary.jsx
+// The fallback screen shown when the site crashes, with buttons to reload or reset.
+// Edit this to change that crash message.
 import React from "react";
 import { ASCII_DIVIDER } from "../utils/ascii";
 

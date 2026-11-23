@@ -1,6 +1,8 @@
-// scripts/seo/lib.mjs
-// Pure helpers for the post-build SEO step (per-route HTML, meta tags, sitemap).
-// No dependencies: runs on plain Node 20+.
+// Helpers for the search-engine step that runs after the build: the <head> tags
+// for each page, the sitemap, and the list of projects from Sanity.
+// The pages themselves come from src/sections.js; you rarely need to edit this.
+
+import { SECTIONS } from "../../src/sections.js";
 
 export const SITE_URL = "https://sisyfuz.com";
 export const SITE_NAME = "sisyfuz";
@@ -12,26 +14,20 @@ export const PROJECTS_QUERY =
 export const SEO_START = "<!-- seo:start -->";
 export const SEO_END = "<!-- seo:end -->";
 
-// Copy taken verbatim from the site (SharpDisplay / TuiAbout / TuiContact / TuiPrivacy).
-const STATEMENT =
-    "Dorus Kleijne maakt onverstaanbaar, intellectueel, eclectisch en interdisciplinair werk. Doormiddel van sci-fi ontstaan ruizige ervaringen, die inherent queer zijn.";
-const TAGLINE = "Sci-fi als taal. Queer als basishouding.";
-
-// Canonical form: every page is a folder with index.html, so GitHub Pages serves
-// it at "/<route>/" (and 301-redirects "/<route>" there). All canonical URLs and
-// sitemap entries therefore use the trailing-slash form.
-export const ROUTES = [
-    { path: "/", title: "sisyfuz — Dorus Kleijne", description: STATEMENT },
-    { path: "/work/", title: "Work — sisyfuz", description: `Werk van Dorus Kleijne (sisyfuz). ${TAGLINE}` },
-    { path: "/archive/", title: "Archive — sisyfuz", description: "Archief van alle projecten van Dorus Kleijne (sisyfuz)." },
-    { path: "/about/", title: "About — sisyfuz", description: `${STATEMENT} ${TAGLINE}` },
-    { path: "/contact/", title: "Contact — sisyfuz", description: "Voor vragen, samenwerkingen, residenties of dramaturgie: info@sisyfuz.com." },
-    { path: "/press/", title: "Press — sisyfuz", description: "\"Ik noem mezelf sisyfuz, omdat ik blijf proberen als Sisyphos.\" Pogingenteller: registreer een poging." },
-    { path: "/live/", title: "Live — sisyfuz", description: "Interactieve livestream en live chat van sisyfuz." },
-    { path: "/privacy/", title: "Privacy & Colofon — sisyfuz", description: "Privacyverklaring & colofon van sisyfuz.com. Géén trackers, géén cookies van derden: alleen het minimum aan technische data." },
-    // Alias of /privacy: served as its own folder so the deep link works, but canonical points to /privacy/.
-    { path: "/legal/", title: "Privacy & Colofon — sisyfuz", description: "Privacyverklaring & colofon van sisyfuz.com. Géén trackers, géén cookies van derden: alleen het minimum aan technische data.", canonical: "/privacy/", sitemap: false },
-];
+// One search-engine page per section in src/sections.js. Every page is a folder
+// with index.html, so GitHub Pages serves it at "/<route>/" (and 301-redirects
+// "/<route>" there). All canonical URLs and sitemap entries therefore use the
+// trailing-slash form.
+export const ROUTES = [];
+for (const section of SECTIONS) {
+    const path = section.key === "home" ? "/" : `/${section.key}/`;
+    ROUTES.push({ path, title: section.title, description: section.description });
+    // An alias gets its own folder so its link works, but tells search engines
+    // that the real page is the section it points to. It stays out of the sitemap.
+    for (const alias of section.aliases ?? []) {
+        ROUTES.push({ path: `/${alias}/`, title: section.title, description: section.description, canonical: path, sitemap: false });
+    }
+}
 
 const HTML_ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 

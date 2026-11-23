@@ -1,11 +1,11 @@
-// test/worker.test.js
+// Tests for the press-button counter worker (worker/src/index.js).
+// Run with: node --test test/worker.test.js
 import { test, describe, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import worker from "../worker/src/index.js";
 
 const BASE = "https://sisyfuz-counter.sisyfuz.workers.dev";
 const GOOD_ORIGIN = "https://sisyfuz.com";
-const SECRET = "test-broadcast-secret";
 const TOKEN = "test-sanity-token";
 
 let ipCounter = 0;
@@ -59,7 +59,7 @@ function req(path, { method = "GET", headers = {}, body, ip = uniqueIp() } = {})
   });
 }
 
-const env = (extra = {}) => ({ SANITY_WRITE_TOKEN: TOKEN, BROADCAST_SECRET: SECRET, ...extra });
+const env = (extra = {}) => ({ SANITY_WRITE_TOKEN: TOKEN, ...extra });
 
 describe("Worker: sisyfuz-counter", () => {
   test("OPTIONS preflight returns 204 with CORS headers for allowed origin", async () => {
@@ -73,114 +73,6 @@ describe("Worker: sisyfuz-counter", () => {
   test("OPTIONS preflight from unknown origin does not echo it", async () => {
     const res = await worker.fetch(req("/", { method: "OPTIONS", headers: { Origin: "https://evil.example" } }), env());
     assert.equal(res.headers.get("Access-Control-Allow-Origin"), GOOD_ORIGIN);
-  });
-
-  describe("GET /live", () => {
-    test("returns the live document from Sanity", async () => {
-      nextResponse = () => jsonResponse({ result: { url: "https://stream.example/live.m3u8", active: true, updatedAt: "x" } });
-      const res = await worker.fetch(req("/live", { headers: { Origin: GOOD_ORIGIN } }), env());
-      assert.equal(res.status, 200);
-      assert.equal(res.headers.get("Access-Control-Allow-Origin"), GOOD_ORIGIN);
-      assert.deepEqual(await res.json(), { url: "https://stream.example/live.m3u8", active: true, updatedAt: "x" });
-      assert.equal(calls.length, 1);
-      assert.match(calls[0].url, /\/data\/query\/production\?query=/);
-      assert.ok(decodeURIComponent(calls[0].url).includes('*[_id=="site-live-stream"][0]'));
-    });
-
-    test("returns default shape when no document exists", async () => {
-      nextResponse = () => jsonResponse({ result: null });
-      const res = await worker.fetch(req("/live"), env());
-      assert.equal(res.status, 200);
-      assert.deepEqual(await res.json(), { url: "", active: false });
-    });
-  });
-
-  describe("POST /live", () => {
-    const body = { url: "https://stream.example/live.m3u8", active: true };
-
-    test("rejected (fail closed) when BROADCAST_SECRET is not configured", async () => {
-      const res = await worker.fetch(
-        req("/live", { method: "POST", headers: { "X-Broadcast-Secret": "anything" }, body }),
-        env({ BROADCAST_SECRET: undefined })
-      );
-      assert.equal(res.status, 503);
-      assert.deepEqual(await res.json(), { error: "Service unavailable" });
-      assert.equal(calls.length, 0);
-    });
-
-    test("rejected with 401 when the secret is missing", async () => {
-      const res = await worker.fetch(req("/live", { method: "POST", body }), env());
-      assert.equal(res.status, 401);
-      assert.equal(calls.length, 0);
-    });
-
-    test("rejected with 401 for a wrong secret", async () => {
-      const res = await worker.fetch(
-        req("/live", { method: "POST", headers: { "X-Broadcast-Secret": "wrong" }, body }),
-        env()
-      );
-      assert.equal(res.status, 401);
-      assert.equal(calls.length, 0);
-    });
-
-    test("rejected with 401 for a wrong Bearer token", async () => {
-      const res = await worker.fetch(
-        req("/live", { method: "POST", headers: { Authorization: `Bearer ${SECRET}x` }, body }),
-        env()
-      );
-      assert.equal(res.status, 401);
-      assert.equal(calls.length, 0);
-    });
-
-    for (const [label, headers] of [
-      ["X-Broadcast-Secret header", { "X-Broadcast-Secret": SECRET }],
-      ["Authorization: Bearer header", { Authorization: `Bearer ${SECRET}` }],
-    ]) {
-      test(`accepted with correct secret via ${label}`, async () => {
-        const res = await worker.fetch(req("/live", { method: "POST", headers, body }), env());
-        assert.equal(res.status, 200);
-        assert.deepEqual(await res.json(), { success: true, url: body.url, active: true });
-        assert.equal(calls.length, 1);
-        const call = calls[0];
-        assert.match(call.url, /^https:\/\/gt7prmxg\.api\.sanity\.io\/v2026-04-17\/data\/mutate\/production/);
-        assert.equal(call.init.method, "POST");
-        assert.equal(call.init.headers.Authorization, `Bearer ${TOKEN}`);
-        const [create, patch] = call.body.mutations;
-        assert.equal(create.createIfNotExists._id, "site-live-stream");
-        assert.equal(patch.patch.id, "site-live-stream");
-        assert.equal(patch.patch.set.url, body.url);
-        assert.equal(patch.patch.set.active, true);
-      });
-    }
-
-    for (const badUrl of ["http://stream.example/live.m3u8", "javascript:alert(1)", "https://", 42, `https://a.example/${"x".repeat(300)}`]) {
-      test(`invalid stream URL ${JSON.stringify(badUrl).slice(0, 40)} → 400`, async () => {
-        const res = await worker.fetch(
-          req("/live", { method: "POST", headers: { "X-Broadcast-Secret": SECRET }, body: { url: badUrl, active: true } }),
-          env()
-        );
-        assert.equal(res.status, 400);
-        assert.equal(calls.length, 0);
-      });
-    }
-
-    test("empty url (going offline) is accepted", async () => {
-      const res = await worker.fetch(
-        req("/live", { method: "POST", headers: { "X-Broadcast-Secret": SECRET }, body: { url: "", active: false } }),
-        env()
-      );
-      assert.equal(res.status, 200);
-      assert.equal(calls.length, 1);
-    });
-
-    test("invalid JSON body → 400", async () => {
-      const res = await worker.fetch(
-        req("/live", { method: "POST", headers: { "X-Broadcast-Secret": SECRET }, body: "{not json" }),
-        env()
-      );
-      assert.equal(res.status, 400);
-      assert.equal(calls.length, 0);
-    });
   });
 
   describe("POST / (counter)", () => {
@@ -216,6 +108,23 @@ describe("Worker: sisyfuz-counter", () => {
       const res = await worker.fetch(req("/", { headers: { Origin: GOOD_ORIGIN } }), env());
       assert.equal(res.status, 405);
     });
+
+    test("missing SANITY_WRITE_TOKEN → 503", async () => {
+      const res = await worker.fetch(
+        req("/", { method: "POST", headers: { Origin: GOOD_ORIGIN } }),
+        env({ SANITY_WRITE_TOKEN: undefined })
+      );
+      assert.equal(res.status, 503);
+      assert.equal(calls.length, 0);
+    });
+
+    for (const path of ["/live", "/agenda/session", "/anything"]) {
+      test(`removed or unknown path ${path} → 404`, async () => {
+        const res = await worker.fetch(req(path, { method: "POST", headers: { Origin: GOOD_ORIGIN } }), env());
+        assert.equal(res.status, 404);
+        assert.equal(calls.length, 0);
+      });
+    }
   });
 
   describe("rate limiting", () => {
@@ -256,16 +165,6 @@ describe("Worker: sisyfuz-counter", () => {
       assert.equal(res.status, 429);
       assert.equal(calls.length, 15);
     });
-
-    test("POST /live is rate limited too", async () => {
-      const RATE_LIMITER = { limit: async () => ({ success: false }) };
-      const res = await worker.fetch(
-        req("/live", { method: "POST", headers: { "X-Broadcast-Secret": SECRET }, body: { active: false } }),
-        env({ RATE_LIMITER })
-      );
-      assert.equal(res.status, 429);
-      assert.equal(calls.length, 0);
-    });
   });
 
   describe("upstream failures", () => {
@@ -282,24 +181,11 @@ describe("Worker: sisyfuz-counter", () => {
       assert.ok(errorLogs.some((l) => l.includes(leak)), "upstream body should be logged server-side");
     });
 
-    test("Sanity error on POST /live → 502, no details leaked", async () => {
-      nextResponse = () => new Response(leak, { status: 403 });
-      const res = await worker.fetch(
-        req("/live", { method: "POST", headers: { "X-Broadcast-Secret": SECRET, Origin: GOOD_ORIGIN }, body: { active: true } }),
-        env()
-      );
-      assert.equal(res.status, 502);
-      assert.equal(res.headers.get("Access-Control-Allow-Origin"), GOOD_ORIGIN);
-      const text = await res.text();
-      assert.ok(!text.includes(leak));
-      assert.ok(!text.includes("details"));
-    });
-
-    test("network failure on GET /live → 502 with CORS", async () => {
+    test("network failure → 502 with CORS", async () => {
       nextResponse = () => {
         throw new TypeError("fetch failed");
       };
-      const res = await worker.fetch(req("/live", { headers: { Origin: "http://localhost:4173" } }), env());
+      const res = await worker.fetch(req("/", { method: "POST", headers: { Origin: "http://localhost:4173" } }), env());
       assert.equal(res.status, 502);
       assert.equal(res.headers.get("Access-Control-Allow-Origin"), "http://localhost:4173");
       assert.equal(res.headers.get("Content-Type"), "application/json");

@@ -1,25 +1,21 @@
-// src/utils/commands.js
-// Pure parsing for the floating SEARCH box. While typing, the buffer is always
-// a search filter; a command only runs on Enter when the whole trimmed buffer
-// exactly equals one of the names below.
+// The words you can type in the SEARCH box and press Enter on. Page names come
+// from src/sections.js; edit this file only to add or change an action command.
+// While typing, the text is always a search filter; a command only runs on Enter
+// when the whole text is exactly one of the names below.
+import { SECTIONS } from "../sections.js";
+import { sectionPath } from "./routing.js";
 
-const NAVIGATION_COMMANDS = {
-    work: "/work",
-    archive: "/archive",
-    about: "/about",
-    contact: "/contact",
-    press: "/press",
-    live: "/live",
-    home: "/",
-    privacy: "/privacy",
-    legal: "/privacy",
-    meepmorp: "/agenda",
-};
+// Every page name (and alias) opens that page, e.g. { work: "/work", legal: "/privacy" }.
+const NAVIGATION_COMMANDS = {};
+for (const section of SECTIONS) {
+    const path = sectionPath(section.key);
+    NAVIGATION_COMMANDS[section.key] = path;
+    for (const alias of section.aliases ?? []) NAVIGATION_COMMANDS[alias] = path;
+}
 
 const ACTION_COMMANDS = {
     a11y: { type: "toggleA11y" },
     disco: { type: "toggleDisco" },
-    ascii: { type: "ascii", to: "/live" },
 };
 
 export const COMMAND_NAMES = Object.freeze([
@@ -42,7 +38,7 @@ function normalize(buffer) {
  * Returns null when the buffer is not exactly a command (it stays a search filter).
  *
  * @param {string} buffer
- * @returns {null | { type: "navigate", to: string } | { type: "toggleA11y" } | { type: "toggleDisco" } | { type: "ascii", to: string }}
+ * @returns {null | { type: "navigate", to: string } | { type: "toggleA11y" } | { type: "toggleDisco" }}
  */
 export function parseCommand(buffer) {
     const clean = normalize(buffer);

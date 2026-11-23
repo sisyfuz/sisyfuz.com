@@ -10,15 +10,8 @@ describe("parseCommand", () => {
         assert.deepEqual(parseCommand("about"), { type: "navigate", to: "/about" });
         assert.deepEqual(parseCommand("contact"), { type: "navigate", to: "/contact" });
         assert.deepEqual(parseCommand("press"), { type: "navigate", to: "/press" });
-        assert.deepEqual(parseCommand("live"), { type: "navigate", to: "/live" });
         assert.deepEqual(parseCommand("home"), { type: "navigate", to: "/" });
         assert.deepEqual(parseCommand("privacy"), { type: "navigate", to: "/privacy" });
-    });
-
-    test("meepmorp opens the hidden agenda", () => {
-        assert.deepEqual(parseCommand("meepmorp"), { type: "navigate", to: "/agenda" });
-        assert.deepEqual(parseCommand(" MeepMorp "), { type: "navigate", to: "/agenda" });
-        assert.equal(parseCommand("meep"), null);
     });
 
     test("legal is an alias for privacy", () => {
@@ -28,7 +21,6 @@ describe("parseCommand", () => {
     test("maps action commands", () => {
         assert.deepEqual(parseCommand("a11y"), { type: "toggleA11y" });
         assert.deepEqual(parseCommand("disco"), { type: "toggleDisco" });
-        assert.deepEqual(parseCommand("ascii"), { type: "ascii", to: "/live" });
     });
 
     test("tolerates surrounding whitespace and case", () => {
@@ -57,14 +49,14 @@ describe("parseCommand", () => {
 
     test("exposes every command name", () => {
         assert.deepEqual([...COMMAND_NAMES].sort(), [
-            "a11y", "about", "archive", "ascii", "contact", "disco", "home", "legal", "live", "meepmorp", "press", "privacy", "work",
+            "a11y", "about", "archive", "contact", "disco", "home", "legal", "press", "privacy", "work",
         ]);
     });
 });
 
 describe("isCommandPrefix", () => {
     test("true for partial command names", () => {
-        for (const q of ["a", "ar", "arch", "wor", "work", "dis", "a1", "asc"]) {
+        for (const q of ["a", "ar", "arch", "wor", "work", "dis", "a1"]) {
             assert.equal(isCommandPrefix(q), true, q);
         }
     });

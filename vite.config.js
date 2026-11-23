@@ -1,11 +1,13 @@
+// Build settings for Vite: React, Tailwind, and the security-policy (CSP) check.
+// You rarely need to edit this.
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { checkProductionCsp, replaceCsp, toDevCsp } from './scripts/seo/csp.mjs'
 
 // index.html ships the strict production CSP. The dev server needs inline/eval
-// scripts (React Refresh preamble) and localhost sources (HMR, local broadcast
-// server), so add those only when serving; at build time, verify the policy.
+// scripts (React Refresh preamble) and localhost sources (hot reload), so add
+// those only when serving; at build time, verify the policy.
 function cspPlugin() {
   return [
     {

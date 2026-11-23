@@ -1,4 +1,5 @@
-// src/utils/ascii.js
+// ASCII art and characters shared across the site: the home banner, the divider
+// line and the characters used to draw images. Edit the banner here.
 
 // String.raw keeps the figlet backslashes (a plain template literal swallows them)
 export const SISYFUZ_BANNER = String.raw`
@@ -11,20 +12,3 @@ export const SISYFUZ_BANNER = String.raw`
 
 export const ASCII_RAMP = "@%#*+=-:. ";
 export const ASCII_DIVIDER = "--------------------------------------------------------------------------------";
-
-export function box(title = "", content = [], width = 72) {
-    const topTitle = title ? `[ ${title} ]` : "";
-    const topDashes = Math.max(0, width - topTitle.length - 3);
-    const top = `+--${topTitle}${"-".repeat(topDashes)}+`;
-    const bottom = `+${"-".repeat(width)}+`;
-
-    const lines = content.map(line => {
-        const text = String(line);
-        if (text.length > width - 2) {
-            return `| ${text.slice(0, width - 4)}.. |`;
-        }
-        return `| ${text.padEnd(width - 2)} |`;
-    });
-
-    return [top, ...lines, bottom].join("\n");
-}

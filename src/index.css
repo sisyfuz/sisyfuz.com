@@ -1,3 +1,6 @@
+/* All hand-written CSS for the site: the terminal character grid (1ch x 1lh cells),
+   the fixed search box and dock, and the accessibility modes. Most styling is
+   Tailwind classes in the components; edit this for grid or site-wide rules. */
 @import "tailwindcss";
 
 :root {
@@ -156,12 +159,6 @@ html {
     bottom: 0;
 }
 
-/* Private agenda: focus shows as reverse video or a darker cell, never as an
-   outline, so no line ever falls off the character grid. */
-.agenda-root :focus-visible {
-    outline: none;
-}
-
 /* 44px Minimum Touch Target Bounding Box on Mobile */
 @media (pointer: coarse), (max-width: 768px) {
     .touch-target {
@@ -266,43 +263,10 @@ html.reduced-motion .animate-disco {
     animation: discoCycle 2s linear infinite;
 }
 
-@keyframes grain {
-    0%, 100% { transform: translate3d(0, 0, 0); }
-    10% { transform: translate3d(-1%, -1%, 0); }
-    30% { transform: translate3d(1%, -1%, 0); }
-    50% { transform: translate3d(-1%, 1%, 0); }
-    70% { transform: translate3d(1%, 1%, 0); }
-    90% { transform: translate3d(-1%, -1%, 0); }
-}
-
-.animate-grain {
-    animation: grain 0.5s steps(10) infinite;
-}
-
-@keyframes marqueeScroll {
-    0% { transform: translate3d(0, 0, 0); }
-    100% { transform: translate3d(-50%, 0, 0); }
-}
-
-.animate-marquee {
-    display: flex;
-    width: max-content;
-    animation: marqueeScroll 25s linear infinite;
-}
-
-.animate-marquee:hover {
-    animation-play-state: paused;
-}
-
 .no-scrollbar::-webkit-scrollbar {
     display: none;
 }
 .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
-}
-
-@keyframes scan {
-    0% { transform: translateY(-100%); }
-    100% { transform: translateY(1000%); }
 }

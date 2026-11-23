@@ -1,4 +1,5 @@
-// src/components/AsciiMedia.jsx
+// Shows an image as ASCII characters on a canvas and reveals the real picture on hover.
+// Used on the work and about pages. Edit this to change the ASCII effect.
 import { useEffect, useLayoutEffect, useState, useRef, useCallback } from "react";
 import { ASCII_RAMP } from "../utils/ascii";
 import { useA11y } from "../context/A11yContext";

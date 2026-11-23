@@ -1,6 +1,7 @@
-// src/hooks/useTypography.js
+// Loads the fonts chosen in Sanity ("siteTypography") and applies them to the site.
+// Edit this to offer other Google Fonts (FONT_MAP below).
 import { useEffect } from 'react';
-import { client } from '../sanityClient';
+import { client } from '../utils/sanityClient';
 
 // Maps display name → Google Fonts family param
 const FONT_MAP = {

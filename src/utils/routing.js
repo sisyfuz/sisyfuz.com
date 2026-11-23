@@ -1,15 +1,15 @@
-// src/utils/routing.js
-// Pure URL -> view parsing for SharpDisplay. Trailing slashes are ignored so
-// statically generated GitHub Pages paths (/work/, /work/<slug>/) resolve the
-// same as their client-side counterparts.
+// Turns a URL into "which page to show" (and back). Edit this only to change how
+// URLs work; to add or remove a page, edit src/sections.js instead.
+// Trailing slashes are ignored, so /work/ and /work show the same page.
 import { sanitizeUrlParam } from "./sanitize.js";
+import { SECTIONS } from "../sections.js";
 
-export const SECTION_KEYS = Object.freeze(["work", "archive", "about", "contact", "press", "live"]);
-
-const SECTION_ALIASES = { privacy: "privacy", legal: "privacy" };
-
-// Sections with a route but no link anywhere (nav, dock, sitemap, prerender).
-export const HIDDEN_SECTION_KEYS = Object.freeze(["agenda"]);
+// First URL segment -> section key, e.g. "work" -> "work" and "legal" -> "privacy".
+const SECTION_BY_URL_NAME = new Map();
+for (const section of SECTIONS) {
+    SECTION_BY_URL_NAME.set(section.key, section.key);
+    for (const alias of section.aliases ?? []) SECTION_BY_URL_NAME.set(alias, section.key);
+}
 
 // In-page anchors that are never project slugs.
 const RESERVED_HASHES = new Set(["main-content", "terminal-main-content"]);
@@ -58,14 +58,6 @@ export function parseRoute(pathname, hash = "") {
         .filter(Boolean);
     const head = (segments[0] ?? "").toLowerCase();
 
-    if (segments.length === 0 || (head === "home" && segments.length === 1)) {
-        return { section: "home", slug: null, redirect: null };
-    }
-
-    if (SECTION_ALIASES[head] && segments.length === 1) {
-        return { section: SECTION_ALIASES[head], slug: null, redirect: null };
-    }
-
     if (head === "work") {
         if (segments.length === 1) {
             const legacySlug = hash ? cleanSlug(hash) : null;
@@ -80,8 +72,8 @@ export function parseRoute(pathname, hash = "") {
         }
     }
 
-    if ((SECTION_KEYS.includes(head) || HIDDEN_SECTION_KEYS.includes(head)) && segments.length === 1) {
-        return { section: head, slug: null, redirect: null };
+    if (segments.length === 1 && SECTION_BY_URL_NAME.has(head)) {
+        return { section: SECTION_BY_URL_NAME.get(head), slug: null, redirect: null };
     }
 
     return { section: "home", slug: null, redirect: null };

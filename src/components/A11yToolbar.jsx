@@ -1,4 +1,5 @@
-// src/components/A11yToolbar.jsx
+// The accessibility panel opened by the [A11Y] button (reduced motion, readable
+// font, high contrast and so on). The settings themselves live in context/A11yContext.jsx.
 import { useEffect, useRef } from "react";
 import { useA11y } from "../context/A11yContext";
 import { ASCII_DIVIDER } from "../utils/ascii";

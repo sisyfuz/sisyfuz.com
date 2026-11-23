@@ -1,5 +1,5 @@
-// scripts/seo/csp.mjs
-// Helpers for the <meta http-equiv="Content-Security-Policy"> in index.html.
+// Helpers for the Content-Security-Policy in index.html: the list of servers the
+// site may talk to. To allow a new server, edit the policy in index.html itself.
 // index.html holds the strict production policy (no 'unsafe-eval', no localhost,
 // inline scripts allowed by sha256 hash). vite.config.js loosens it for the dev
 // server only and verifies the hashes at build time.
@@ -15,8 +15,7 @@ const LOCAL_WS = ["ws://localhost:*", "ws://127.0.0.1:*"];
 export const DEV_ADDITIONS = {
     // Vite / @vitejs/plugin-react inject an inline module preamble in dev.
     "script-src": ["'unsafe-inline'", "'unsafe-eval'"],
-    // Local broadcast server (scripts/broadcast.js) on :9988 and Vite HMR.
-    "media-src": LOCAL_HTTP,
+    // Vite hot reload talks to the dev server on localhost.
     "connect-src": [...LOCAL_HTTP, ...LOCAL_WS],
 };
 

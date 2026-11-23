@@ -14,17 +14,15 @@ describe("parseRoute", () => {
     });
 
     test("top-level sections, with or without trailing slash", () => {
-        for (const section of ["work", "archive", "about", "contact", "press", "live"]) {
+        for (const section of ["work", "archive", "about", "contact", "press"]) {
             assert.deepEqual(parseRoute(`/${section}`), view(section), section);
             assert.deepEqual(parseRoute(`/${section}/`), view(section), `${section}/`);
         }
     });
 
-    test("the hidden agenda section", () => {
-        assert.deepEqual(parseRoute("/agenda"), view("agenda"));
-        assert.deepEqual(parseRoute("/agenda/"), view("agenda"));
-        assert.deepEqual(parseRoute("/Agenda"), view("agenda"));
-        assert.deepEqual(parseRoute("/agenda/extra"), view("home"));
+    test("removed pages fall back to home", () => {
+        assert.deepEqual(parseRoute("/live"), view("home"));
+        assert.deepEqual(parseRoute("/agenda"), view("home"));
     });
 
     test("section names are case-insensitive", () => {

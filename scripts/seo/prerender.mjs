@@ -1,7 +1,6 @@
-// scripts/seo/prerender.mjs
-// Runs after `vite build`. Writes dist/<route>/index.html (copies of the SPA shell
-// with route-specific <title>, description, canonical, Open Graph and Twitter tags)
-// for every static route and every Sanity work project, plus dist/sitemap.xml.
+// Runs after `vite build` (it is part of `npm run build`). For every page and every
+// Sanity project it writes dist/<route>/index.html with that page's own title and
+// description, plus dist/sitemap.xml, so search engines and link previews work.
 // GitHub Pages then answers those URLs with HTTP 200 instead of going through 404.html.
 //
 // Set SEO_SKIP_SANITY=1 to skip the network fetch (static routes only).

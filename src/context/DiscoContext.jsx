@@ -1,12 +1,13 @@
+// Shared state for the search box: the current search text, disco mode, and the
+// secret search words from Sanity that open a link. Read it with useDisco().
 import { createContext, useContext, useState, useEffect } from "react";
-import { client } from "../sanityClient"; // IMPORT DE SANITY CLIENT
+import { client } from "../utils/sanityClient";
 
 const DiscoContext = createContext();
 
 export function DiscoProvider({ children }) {
     const [discoMode, setDiscoMode] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
-    const [asciiLiveMode, setAsciiLiveMode] = useState(false);
 
     // NIEUW: State om de geheime commando's in op te slaan
     const [easterEggs, setEasterEggs] = useState([]);
@@ -47,9 +48,7 @@ export function DiscoProvider({ children }) {
             discoMode,
             setDiscoMode,
             searchQuery,
-            setSearchQuery,
-            asciiLiveMode,
-            setAsciiLiveMode
+            setSearchQuery
         }}>
             {children}
         </DiscoContext.Provider>
@@ -65,8 +64,6 @@ export const useDisco = () => {
             setDiscoMode: () => {},
             searchQuery: "",
             setSearchQuery: () => {},
-            asciiLiveMode: false,
-            setAsciiLiveMode: () => {},
         };
     }
     return context;

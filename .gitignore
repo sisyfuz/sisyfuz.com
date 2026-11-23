@@ -26,11 +26,10 @@ dist
 *.sw?
 *.crt
 *.key
-scripts/companion/SisyfuzCompanion
-scripts/companion/*.app
 
 # Claude Code agent worktrees
 .claude/worktrees/
 
-# Local worker secrets (scripts/agenda-dev.mjs, wrangler dev)
+# Local Cloudflare worker secrets and wrangler's scratch folder
 .dev.vars
+.wrangler/

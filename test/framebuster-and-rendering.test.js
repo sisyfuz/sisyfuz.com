@@ -99,19 +99,19 @@ describe("Framebuster, Iframe & Mobile Stability Suite", () => {
         );
     });
 
-    test("SharpDisplay destructures searchQuery from useDisco preventing ReferenceError crash", () => {
-        const sharpDisplayPath = path.join(rootDir, "src/components/SharpDisplay.jsx");
-        const content = fs.readFileSync(sharpDisplayPath, "utf-8");
+    test("SiteLayout destructures searchQuery from useDisco preventing ReferenceError crash", () => {
+        const siteLayoutPath = path.join(rootDir, "src/layout/SiteLayout.jsx");
+        const content = fs.readFileSync(siteLayoutPath, "utf-8");
         assert.ok(
             content.includes("searchQuery"),
-            "SharpDisplay must reference searchQuery"
+            "SiteLayout must reference searchQuery"
         );
         // Verify searchQuery is destructured from useDisco
         const useDiscoMatch = content.match(/useDisco\(\)/);
-        assert.ok(useDiscoMatch, "SharpDisplay must use useDisco");
+        assert.ok(useDiscoMatch, "SiteLayout must use useDisco");
         assert.ok(
             content.includes("searchQuery, setSearchQuery") || content.includes("setSearchQuery, searchQuery"),
-            "SharpDisplay must destructure searchQuery alongside setSearchQuery"
+            "SiteLayout must destructure searchQuery alongside setSearchQuery"
         );
     });
 
@@ -157,14 +157,13 @@ describe("Framebuster, Iframe & Mobile Stability Suite", () => {
         const standardGlobals = new Set([
             "window", "document", "navigator", "localStorage", "sessionStorage", "location",
             "performance", "requestAnimationFrame", "cancelAnimationFrame", "ResizeObserver",
-            "WebSocket", "URL", "URLSearchParams", "fetch", "setTimeout", "clearTimeout", "setInterval", "clearInterval",
+            "URL", "URLSearchParams", "fetch", "setTimeout", "clearTimeout", "setInterval", "clearInterval",
             "console", "Math", "Date", "JSON", "Object", "Array", "String", "Number", "Boolean",
             "Uint8Array", "Float32Array", "Set", "Map", "Error", "TypeError", "RangeError",
             "Promise", "decodeURIComponent", "encodeURIComponent", "Image", "HTMLCanvasElement",
-            "Event", "CustomEvent", "AudioContext", "webkitAudioContext", "screen", "history",
+            "Event", "CustomEvent", "screen", "history",
             "atob", "btoa", "Intl", "RegExp", "Infinity", "NaN", "undefined", "isNaN", "isFinite",
-            "RTCPeerConnection", "MediaStream", "AbortController", "RTCSessionDescription", "RTCIceCandidate",
-            "Uint8ClampedArray", "Uint32Array", "ImageData", "createImageBitmap", "FileReader", "Blob", "File", "indexedDB", "DOMException"
+            "Uint8ClampedArray", "Uint32Array", "ImageData"
         ]);
 
         function getFiles(dir) {

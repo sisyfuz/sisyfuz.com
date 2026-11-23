@@ -140,7 +140,7 @@ describe("SEO helpers", () => {
         const paths = ROUTES.map((r) => r.path);
         assert.equal(new Set(paths).size, paths.length);
         for (const p of paths) assert.match(p, /^\/([a-z]+\/)?$/);
-        for (const r of ["/", "/work/", "/archive/", "/about/", "/contact/", "/press/", "/live/", "/privacy/", "/legal/"]) {
+        for (const r of ["/", "/work/", "/archive/", "/about/", "/contact/", "/press/", "/privacy/", "/legal/"]) {
             assert.ok(paths.includes(r), `missing route ${r}`);
         }
         for (const r of ROUTES) {
@@ -176,7 +176,6 @@ describe("SEO helpers", () => {
             "https://sisyfuz.com/about/",
             "https://sisyfuz.com/contact/",
             "https://sisyfuz.com/press/",
-            "https://sisyfuz.com/live/",
             "https://sisyfuz.com/privacy/",
             "https://sisyfuz.com/work/proj/",
         ]);

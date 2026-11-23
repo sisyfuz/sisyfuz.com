@@ -23,6 +23,12 @@ describe("parseCommand", () => {
         assert.deepEqual(parseCommand("disco"), { type: "toggleDisco" });
     });
 
+    test("the hidden shortcut opens an https address outside the site", () => {
+        const command = parseCommand("meepmorp");
+        assert.equal(command.type, "open");
+        assert.match(command.url, /^https:\/\//);
+    });
+
     test("tolerates surrounding whitespace and case", () => {
         assert.deepEqual(parseCommand("  work "), { type: "navigate", to: "/work" });
         assert.deepEqual(parseCommand("WORK"), { type: "navigate", to: "/work" });
@@ -49,7 +55,7 @@ describe("parseCommand", () => {
 
     test("exposes every command name", () => {
         assert.deepEqual([...COMMAND_NAMES].sort(), [
-            "a11y", "about", "archive", "contact", "disco", "home", "legal", "press", "privacy", "work",
+            "a11y", "about", "archive", "contact", "disco", "home", "legal", "meepmorp", "press", "privacy", "work",
         ]);
     });
 });

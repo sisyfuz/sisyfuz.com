@@ -16,6 +16,8 @@ for (const section of SECTIONS) {
 const ACTION_COMMANDS = {
     a11y: { type: "toggleA11y" },
     disco: { type: "toggleDisco" },
+    // Hidden shortcut: leaves the site and opens the private calendar.
+    meepmorp: { type: "open", url: "https://sisyfuz-agenda.sisyfuz.workers.dev/" },
 };
 
 export const COMMAND_NAMES = Object.freeze([
@@ -38,7 +40,7 @@ function normalize(buffer) {
  * Returns null when the buffer is not exactly a command (it stays a search filter).
  *
  * @param {string} buffer
- * @returns {null | { type: "navigate", to: string } | { type: "toggleA11y" } | { type: "toggleDisco" }}
+ * @returns {null | { type: "navigate", to: string } | { type: "toggleA11y" } | { type: "toggleDisco" } | { type: "open", url: string }}
  */
 export function parseCommand(buffer) {
     const clean = normalize(buffer);

@@ -33,3 +33,6 @@ dist
 # Local Cloudflare worker secrets and wrangler's scratch folder
 .dev.vars
 .wrangler/
+
+# Private working notes
+HANDOFF.local.md

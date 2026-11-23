@@ -109,6 +109,8 @@ export default function SiteLayout() {
             setDiscoMode(prev => !prev);
         } else if (command.type === "navigate") {
             navigate(command.to);
+        } else if (command.type === "open") {
+            window.location.assign(command.url);
         }
         clearSearch();
     }, [buffer, clearSearch, isWorkList, navigate, setDiscoMode, toggleA11yToolbar]);
